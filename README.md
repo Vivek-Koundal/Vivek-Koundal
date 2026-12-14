@@ -10,7 +10,7 @@
 
 <!-- 3. Social Badges + Live Profile Views -->
 <p align="center">
-  <a href="https://vivek-portfolio-12.netlify.app" target="_blank">
+ <a href="https://portfolio-kappa-five-ygg1seoizb.vercel.app/" target="_blank">
     <img src="https://img.shields.io/badge/Portfolio-09090B?style=for-the-badge&logo=vercel&logoColor=10B981" />
   </a>
   <a href="https://www.linkedin.com/in/vivek-koundal-977b42332" target="_blank">
