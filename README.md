@@ -44,4 +44,39 @@
 | Project | Summary | Live / Repo | Stack |
 | :--- | :--- | :--- | :--- |
 | **Hellock** | Fault-tolerant distributed object storage with multi-node replication & automated self-healing recovery. | [Source](https://github.com/Vivek-Koundal/Hellock) | `Node.js` `Distributed Systems` |
-| **Rasoi
+| **RasoiLink** | AI surplus food redistribution matching kitchens with NGOs using FSSAI shelf-life prediction & OSRM routing. | [Live App](https://rasoi-link.vercel.app) · [Source](https://github.com/Vivek-Koundal/RasoiLink) | `React` `AI` `OSRM` |
+| **TrickMe** | Zero-trust local device & browser extension integrity scanner with a live risk-scoring dashboard. | [Live App](https://trickme-web.vercel.app) · [Source](https://github.com/Vivek-Koundal/TrickMe) | `Python` `Chrome Ext` `React` |
+| **Jarvis-1stgen** | Local desktop AI assistant with a capture-invisible, non-activating Win32 overlay UI. | [Source](https://github.com/Vivek-Koundal/Jarvis-1stgen) | `Python` `Win32 API` |
+
+<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%">
+
+### 🛠 Tech Stack
+
+<div align="center">
+  <img src="https://skillicons.dev/icons?i=java,py,js,ts,cpp,react,nextjs,nodejs,html,css,tailwind,git,github,firebase,supabase,vercel,netlify,vscode&perline=9" />
+</div>
+
+<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%">
+
+### 📊 Live GitHub Telemetry
+
+<div align="center">
+  <img height="165" src="https://github-readme-stats.vercel.app/api?username=Vivek-Koundal&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=10B981&icon_color=10B981" />
+  <img height="165" src="https://streak-stats.demolab.com?user=Vivek-Koundal&theme=tokyonight&hide_border=true&background=0D1117&ring=10B981&fire=10B981&currStreakLabel=10B981" />
+</div>
+
+<div align="center">
+  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Vivek-Koundal&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=10B981" />
+</div>
+
+<br/>
+
+<!-- 6. Animated Contribution Snake -->
+<div align="center">
+  <img src="https://raw.githubusercontent.com/platane/snk/output/github-contribution-grid-snake-dark.svg" alt="Contribution Snake" width="100%" />
+</div>
+
+<!-- 7. Animated Wave Footer -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:059669,50:10B981,100:09090B&height=120&section=footer" width="100%" />
+</div>
