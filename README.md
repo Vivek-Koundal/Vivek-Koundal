@@ -22,41 +22,65 @@
   <img src="https://komarev.com/ghpvc/?username=Vivek-Koundal&label=VIEWS&color=10B981&style=for-the-badge" />
 </p>
 
-<!-- 4. Animated RGB/Emerald Divider Line -->
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%">
 
-<!-- 5. Animated Developer GIF + Live System Overview Side-by-Side -->
-### `>_` Active Runtime & Engineering Focus
-
-<img align="right" alt="Coding Animation" width="320" src="https://media.giphy.com/media/qgQUggAC3Pfv687qPC/giphy.gif" />
-
-- 🔭 **Shipping:** [**TrickMe**](https://trickme-web.vercel.app) (zero-trust device integrity scanner) & [**RasoiLink**](https://rasoi-link.vercel.app) (AI surplus food redistribution)
-- ⚙️ **Core Focus:** Distributed Storage (**Hellock**), Win32 OS Overlays (**Jarvis-1stgen**), & Applied AI Systems
-- 🎓 **Education:** B.Tech CSE (Software Product Engineering) @ **Lovely Professional University**
-- ⚡ **Ask me about:** `Java`, `Python`, `TypeScript`, `React`, `Next.js`, `Node.js`, `System Design`
-
-<br clear="right"/>
-
-<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%">
-
-### 🚀 Featured Engineering Builds
-
-| Project | Summary | Live / Repo | Stack |
-| :--- | :--- | :--- | :--- |
-| **Hellock** | Fault-tolerant distributed object storage with multi-node replication & automated self-healing recovery. | [Source](https://github.com/Vivek-Koundal/Hellock) | `Node.js` `Distributed Systems` |
-| **RasoiLink** | AI surplus food redistribution matching kitchens with NGOs using FSSAI shelf-life prediction & OSRM routing. | [Live App](https://rasoi-link.vercel.app) · [Source](https://github.com/Vivek-Koundal/RasoiLink) | `React` `AI` `OSRM` |
-| **TrickMe** | Zero-trust local device & browser extension integrity scanner with a live risk-scoring dashboard. | [Live App](https://trickme-web.vercel.app) · [Source](https://github.com/Vivek-Koundal/TrickMe) | `Python` `Chrome Ext` `React` |
-| **Jarvis-1stgen** | Local desktop AI assistant with a capture-invisible, non-activating Win32 overlay UI. | [Source](https://github.com/Vivek-Koundal/Jarvis-1stgen) | `Python` `Win32 API` |
-
-<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%">
-
-### 🛠 Tech Stack
-
-<div align="center">
-  <img src="https://skillicons.dev/icons?i=java,py,js,ts,cpp,react,nextjs,nodejs,html,css,tailwind,git,github,firebase,supabase,vercel,netlify,vscode&perline=9" />
+<!-- Animated Section Header 1 -->
+<div align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2200&pause=999999&color=10B981&vCenter=true&width=480&height=35&lines=%3E_+Active+Runtime+%26+System+Focus" alt="Active Runtime" />
 </div>
 
+<table>
+  <tr>
+    <td width="62%" valign="top">
+      <a href="https://readme-typing-svg.demolab.com">
+        <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=14&duration=2600&pause=700&color=E5E7EB&vCenter=true&multiline=true&repeat=true&width=460&height=175&lines=%24+shipping+--live+TrickMe+%26+RasoiLink;%24+focus+--systems+Distributed+Storage+%26+Win32;%24+edu+B.Tech+CSE+(SPE)+%40+LPU+%7C+Kalvium;%24+stack+Java+%7C+Python+%7C+TS+%7C+React+%7C+Next.js;%24+status+Open+to+SWE+Internships+%26+Collabs" alt="Terminal Output" />
+      </a>
+    </td>
+    <td width="38%" align="center">
+      <img src="https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif" width="260" alt="Dark Mode Coding Loop" />
+    </td>
+  </tr>
+</table>
+
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%">
+
+<!-- Animated Section Header 2 -->
+<div align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2200&pause=999999&color=10B981&vCenter=true&width=480&height=35&lines=%3E_+Featured+Engineering+Builds" alt="Featured Builds" />
+</div>
+
+<!-- 2x2 Visual Repo Cards Grid -->
+<div align="center">
+  <a href="https://github.com/Vivek-Koundal/Hellock">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=Vivek-Koundal&repo=Hellock&theme=tokyonight&bg_color=0D1117&title_color=10B981&icon_color=10B981&border_color=1F242D" />
+  </a>
+  <a href="https://github.com/Vivek-Koundal/RasoiLink">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=Vivek-Koundal&repo=RasoiLink&theme=tokyonight&bg_color=0D1117&title_color=10B981&icon_color=10B981&border_color=1F242D" />
+  </a>
+</div>
+
+<div align="center">
+  <a href="https://github.com/Vivek-Koundal/TrickMe">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=Vivek-Koundal&repo=TrickMe&theme=tokyonight&bg_color=0D1117&title_color=10B981&icon_color=10B981&border_color=1F242D" />
+  </a>
+  <a href="https://github.com/Vivek-Koundal/Jarvis-1stgen">
+    <img src="https://github.com/Vivek-Koundal/Jarvis-1stgen">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=Vivek-Koundal&repo=Jarvis-1stgen&theme=tokyonight&bg_color=0D1117&title_color=10B981&icon_color=10B981&border_color=1F242D" />
+  </a>
+</div>
+
+<!-- Quick Live Launch Badges -->
+<p align="center">
+  <a href="https://trickme-web.vercel.app" target="_blank">
+    <img src="https://img.shields.io/badge/Launch_TrickMe_Live-09090B?style=for-the-badge&logo=vercel&logoColor=10B981" />
+  </a>
+  <a href="https://rasoi-link.vercel.app" target="_blank">
+    <img src="https://img.shields.io/badge/Launch_RasoiLink_Live-09090B?style=for-the-badge&logo=vercel&logoColor=10B981" />
+  </a>
+</p>
+
+<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%">
+
 
 ### 📊 Live GitHub Telemetry
 
