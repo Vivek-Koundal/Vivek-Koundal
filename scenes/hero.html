@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vivek Koundal — 3D WebGL Hero Scene</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 420px;
+      overflow: hidden;
+      background: #020617;
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .stage {
+      position: relative;
+      width: 1280px;
+      height: 420px;
+      background: #020617;
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 420px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="gl-canvas" width="1280" height="420"></canvas>
+    <canvas id="hud-canvas" width="1280" height="420"></canvas>
+  </div>
+
+  <script>
+    (() => {
+      const WIDTH = 1280;
+      const HEIGHT = 420;
+      const LOOP_SECONDS = 4.0;
+      const TAU = Math.PI * 2;
+
+      // Deterministic PRNG for seamless looping particles
+      function mulberry32(seed) {
+        return function() {
+          let t = (seed += 0x6D2B79F5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // 1. WEBGL PERSPECTIVE FLOOR GRID + VOLUMETRIC HORIZON SHADER
+      // -----------------------------------------------------------------------
+      const glCanvas = document.getElementById("gl-canvas");
+      const gl = glCanvas.getContext("webgl", {
+        alpha: false,
+        antialias: true,
+        preserveDrawingBuffer: true
+      });
+
+      const vsSource = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const fsSource = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform vec2 uMouse;
+
+        float gridLine(vec2 coord, float thickness) {
+          vec2 p = abs(fract(coord - 0.5) - 0.5);
+          vec2 d = smoothstep(vec2(thickness), vec2(0.0), p);
+          return max(d.x, d.y);
+        }
+
+        void main() {
+          vec2 uv = vUv;
+          vec2 aspect = vec2(uRes.x / uRes.y, 1.0);
+          vec2 p = (uv - 0.5) * aspect;
+
+          // Subtle interactive camera parallax
+          vec2 camOffset = uMouse * vec2(0.18, 0.06);
+          float horizonY = 0.05 + camOffset.y * 0.4;
+
+          // Deep obsidian base gradient
+          vec3 col = mix(vec3(0.008, 0.024, 0.090), vec3(0.020, 0.035, 0.085), 1.0 - uv.y);
+
+          // Core emerald atmospheric glow behind gyroscopic core (right side)
+          vec2 coreCenter = vec2(0.76, 0.50);
+          vec2 coreDelta = (uv - coreCenter) * aspect;
+          float coreDist = length(coreDelta);
+          float coreGlow = exp(-coreDist * 3.1) * 0.55 + exp(-coreDist * 8.5) * 0.45;
+          col += vec3(0.063, 0.725, 0.506) * coreGlow * (0.85 + 0.15 * sin(uTime * 6.2831853));
+
+          // Secondary left ambient light under typography
+          vec2 textCenter = vec2(0.28, 0.52);
+          float textDist = length((uv - textCenter) * aspect);
+          col += vec3(0.020, 0.350, 0.250) * exp(-textDist * 2.8) * 0.28;
+
+          // Horizon neon band
+          float hDist = abs(p.y - horizonY);
+          float horizonGlow = exp(-hDist * 18.0) * 0.65 + exp(-hDist * 65.0) * 0.90;
+          col += vec3(0.10, 0.85, 0.58) * horizonGlow * 0.75;
+
+          // 3D Perspective Floor Grid (below horizon)
+          if (p.y < horizonY - 0.002) {
+            float rayY = horizonY - p.y;
+            float depth = 0.95 / rayY;
+            float worldX = (p.x - camOffset.x * 0.8) * depth;
+            // Seamless integer scroll: 4.0 units per 1.0 loop cycle
+            float scroll = uTime * 4.0;
+            float worldZ = depth + scroll;
+
+            // Adaptive line width to prevent moire at horizon
+            float aaMajor = clamp(0.022 + depth * 0.0035, 0.02, 0.14);
+            float aaMinor = clamp(0.035 + depth * 0.010, 0.03, 0.22);
+
+            float majorGrid = gridLine(vec2(worldX * 0.55, worldZ * 0.55), aaMajor);
+            float minorGrid = gridLine(vec2(worldX * 2.20, worldZ * 2.20), aaMinor) * 0.32;
+
+            // Moving energy pulse wave sweeping down Z
+            float pulseWave = pow(max(0.0, sin(worldZ * 0.45 - uTime * 6.2831853 * 2.0)), 6.0);
+
+            float fog = exp(-depth * 0.085);
+            float horizonFade = smoothstep(0.0, 0.08, rayY);
+
+            vec3 gridColor = mix(vec3(0.02, 0.59, 0.41), vec3(0.20, 0.95, 0.65), majorGrid);
+            gridColor += vec3(0.75, 1.0, 0.90) * pulseWave * majorGrid * 0.85;
+
+            float gridAlpha = (majorGrid * 0.95 + minorGrid) * fog * horizonFade;
+            col += gridColor * gridAlpha * 1.15;
+
+            // Subtle floor reflection of the right gyroscopic core
+            float reflDist = length(vec2(worldX - 1.15, (depth - 3.2) * 0.32));
+            col += vec3(0.06, 0.72, 0.50) * exp(-reflDist * 1.4) * fog * 0.35;
+          } else {
+            // Upper cyber sky subtle perspective ceiling traces
+            float skyY = p.y - horizonY;
+            float skyDepth = 1.4 / max(skyY, 0.02);
+            float skyX = p.x * skyDepth;
+            float skyZ = skyDepth + uTime * 2.0;
+            float skyGrid = gridLine(vec2(skyX * 0.35, skyZ * 0.35), 0.025);
+            float skyFog = exp(-skyDepth * 0.14) * smoothstep(0.0, 0.12, skyY);
+            col += vec3(0.04, 0.45, 0.32) * skyGrid * skyFog * 0.22;
+          }
+
+          // Subtle CRT / cyber scanline micro-texture
+          float microScan = 0.96 + 0.04 * sin(uv.y * uRes.y * 1.5);
+          col *= microScan;
+
+          // Vignette
+          vec2 vigUv = uv * (1.0 - uv);
+          float vig = pow(clamp(vigUv.x * vigUv.y * 16.0, 0.0, 1.0), 0.22);
+          col *= mix(0.55, 1.0, vig);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      let program, uResLoc, uTimeLoc, uMouseLoc;
+      if (gl) {
+        const compile = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        };
+        program = gl.createProgram();
+        gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
+        gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
+        gl.linkProgram(program);
+        gl.useProgram(program);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+        const posLoc = gl.getAttribLocation(program, "aPos");
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        uResLoc = gl.getUniformLocation(program, "uRes");
+        uTimeLoc = gl.getUniformLocation(program, "uTime");
+        uMouseLoc = gl.getUniformLocation(program, "uMouse");
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. 3D GYROSCOPIC CORE + PARTICLE FIELD + LASER SCANLINE + TYPOGRAPHY HUD
+      // -----------------------------------------------------------------------
+      const hudCanvas = document.getElementById("hud-canvas");
+      const ctx = hudCanvas.getContext("2d");
+
+      // Build Icosahedron vertices & unique edges
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const rawVerts = [
+        [-1,  phi, 0], [ 1,  phi, 0], [-1, -phi, 0], [ 1, -phi, 0],
+        [ 0, -1,  phi], [ 0,  1,  phi], [ 0, -1, -phi], [ 0,  1, -phi],
+        [ phi, 0, -1], [ phi, 0,  1], [-phi, 0, -1], [-phi, 0,  1]
+      ].map(v => {
+        const len = Math.hypot(v[0], v[1], v[2]);
+        return [v[0] / len, v[1] / len, v[2] / len];
+      });
+
+      const icoEdges = [];
+      for (let i = 0; i < rawVerts.length; i++) {
+        for (let j = i + 1; j < rawVerts.length; j++) {
+          const d = Math.hypot(
+            rawVerts[i][0] - rawVerts[j][0],
+            rawVerts[i][1] - rawVerts[j][1],
+            rawVerts[i][2] - rawVerts[j][2]
+          );
+          if (d < 1.15) icoEdges.push([i, j]);
+        }
+      }
+
+      // Inner Octahedron vertices & edges
+      const octVerts = [
+        [ 1, 0, 0], [-1, 0, 0],
+        [ 0, 1, 0], [ 0,-1, 0],
+        [ 0, 0, 1], [ 0, 0,-1]
+      ];
+      const octEdges = [
+        [0,2],[0,3],[0,4],[0,5],
+        [1,2],[1,3],[1,4],[1,5],
+        [2,4],[4,3],[3,5],[5,2]
+      ];
+
+      // Floating 3D particles (deterministic, seamless looping)
+      const rand = mulberry32(42176);
+      const particles = Array.from({ length: 78 }, () => ({
+        x: rand() * WIDTH,
+        y: rand() * HEIGHT,
+        vx: (rand() > 0.5 ? 1 : -1) * Math.ceil(rand() * 2) * (WIDTH / 12), // wraps nicely
+        vy: -Math.ceil(rand() * 2) * (HEIGHT / 6),
+        r: 0.9 + rand() * 2.1,
+        phase: rand() * TAU,
+        bright: rand() > 0.72
+      }));
+
+      // 3D rotation helpers
+      function rotX(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+      }
+      function rotY(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+      }
+      function rotZ(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
+      }
+      function project(p, cx, cy, scale, camDist = 4.2) {
+        const z = p[2] + camDist;
+        const f = camDist / z;
+        return {
+          x: cx + p[0] * scale * f,
+          y: cy + p[1] * scale * f,
+          z: p[2],
+          f
+        };
+      }
+
+      function drawPolyhedron(verts, edges, rx, ry, rz, cx, cy, radius, strokeStyle, lineWidth, nodeColor) {
+        const proj = verts.map(v => {
+          let p = rotX(v, rx);
+          p = rotY(p, ry);
+          p = rotZ(p, rz);
+          return project(p, cx, cy, radius);
+        });
+
+        ctx.save();
+        ctx.lineCap = "round";
+        for (const [i, j] of edges) {
+          const a = proj[i];
+          const b = proj[j];
+          const depthAlpha = Math.max(0.22, Math.min(1, 0.65 + (a.z + b.z) * 0.25));
+          ctx.globalAlpha = depthAlpha;
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = lineWidth;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+        if (nodeColor) {
+          for (const pt of proj) {
+            ctx.globalAlpha = Math.max(0.35, Math.min(1, 0.75 + pt.z * 0.3));
+            ctx.fillStyle = nodeColor;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 2.2 * pt.f, 0, TAU);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawOrbitalRing(cx, cy, radius, rx, ry, rz, segs, color, lineWidth, dashPhase, hasNodes) {
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * TAU;
+          let p = [Math.cos(a), Math.sin(a), 0];
+          p = rotX(p, rx);
+          p = rotY(p, ry);
+          p = rotZ(p, rz);
+          pts.push(project(p, cx, cy, radius));
+        }
+
+        ctx.save();
+        for (let i = 0; i < segs; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          const depth = (a.z + b.z) * 0.5;
+          const alpha = Math.max(0.18, Math.min(0.98, 0.58 + depth * 0.42));
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lineWidth * (0.85 + depth * 0.22);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+
+        if (hasNodes) {
+          for (let k = 0; k < 2; k++) {
+            const angle = dashPhase + k * Math.PI;
+            let p = [Math.cos(angle), Math.sin(angle), 0];
+            p = rotX(p, rx);
+            p = rotY(p, ry);
+            p = rotZ(p, rz);
+            const pt = project(p, cx, cy, radius);
+            const glow = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 14);
+            glow.addColorStop(0, "rgba(255,255,255,0.98)");
+            glow.addColorStop(0.3, "rgba(52,211,153,0.92)");
+            glow.addColorStop(1, "rgba(16,185,129,0)");
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 14, 0, TAU);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      let mouse = { x: 0, y: 0 };
+      let targetMouse = { x: 0, y: 0 };
+      window.addEventListener("mousemove", (e) => {
+        const rect = hudCanvas.getBoundingClientRect();
+        targetMouse.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2.0;
+        targetMouse.y = ((e.clientY - rect.top) / rect.height - 0.5) * 2.0;
+      });
+
+      // tNorm is normalized loop progress in [0, 1)
+      function renderFrame(tNorm) {
+        mouse.x += (targetMouse.x - mouse.x) * 0.08;
+        mouse.y += (targetMouse.y - mouse.y) * 0.08;
+
+        // 1. Render WebGL Background & Perspective Floor
+        if (gl) {
+          gl.viewport(0, 0, WIDTH, HEIGHT);
+          gl.uniform2f(uResLoc, WIDTH, HEIGHT);
+          gl.uniform1f(uTimeLoc, tNorm);
+          gl.uniform2f(uMouseLoc, mouse.x, mouse.y);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        // 2. Render HUD / 3D Core / Particles / Typography
+        ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+        // Floating ambient particles
+        ctx.save();
+        for (const pt of particles) {
+          const px = ((pt.x + pt.vx * tNorm) % WIDTH + WIDTH) % WIDTH;
+          const py = ((pt.y + pt.vy * tNorm) % HEIGHT + HEIGHT) % HEIGHT;
+          const twinkle = 0.45 + 0.55 * Math.sin(tNorm * TAU * 2 + pt.phase);
+          ctx.globalAlpha = twinkle * (pt.bright ? 0.92 : 0.48);
+          ctx.fillStyle = pt.bright ? "#A7F3D0" : "#10B981";
+          ctx.beginPath();
+          ctx.arc(px, py, pt.r, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 3D Gyroscopic Core on the right
+        const coreX = 975 + mouse.x * 16;
+        const coreY = 205 + mouse.y * 10;
+
+        // Volumetric core aura
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const pulse = 0.90 + 0.10 * Math.sin(tNorm * TAU * 2);
+        const aura = ctx.createRadialGradient(coreX, coreY, 8, coreX, coreY, 165 * pulse);
+        aura.addColorStop(0, "rgba(255, 255, 255, 0.55)");
+        aura.addColorStop(0.18, "rgba(52, 211, 153, 0.38)");
+        aura.addColorStop(0.45, "rgba(16, 185, 129, 0.14)");
+        aura.addColorStop(1, "rgba(2, 6, 23, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(coreX, coreY, 165 * pulse, 0, TAU);
+        ctx.fill();
+
+        // Subtle dashed outer calibration ring
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 8]);
+        ctx.beginPath();
+        ctx.arc(coreX, coreY, 156, tNorm * TAU, tNorm * TAU + TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Three multi-axis 3D orbital rings
+        const a1 = tNorm * TAU;
+        const a2 = tNorm * TAU * 2;
+        drawOrbitalRing(coreX, coreY, 136, 1.15 + mouse.y * 0.2, a1 * 0.5 + 0.3, a1, 88, "#059669", 1.8, a2, true);
+        drawOrbitalRing(coreX, coreY, 118, -0.75 + a1, 0.85 + mouse.x * 0.2, 0.4, 84, "#10B981", 2.0, -a1, true);
+        drawOrbitalRing(coreX, coreY, 96, 0.45, -a1, 1.2 - a1 * 0.5, 76, "#34D399", 2.2, a2 + 1.1, true);
+
+        // Outer Wireframe Icosahedron (glow pass + crisp pass)
+        ctx.shadowColor = "#10B981";
+        ctx.shadowBlur = 14;
+        drawPolyhedron(rawVerts, icoEdges, a1 + 0.4, a1, 0.2, coreX, coreY, 64, "rgba(52, 211, 153, 0.85)", 1.5, "#ECFDF5");
+        ctx.shadowBlur = 0;
+
+        // Inner Counter-Rotating Octahedron Core
+        drawPolyhedron(octVerts, octEdges, -a1 * 2, a1 + 0.7, -a1, coreX, coreY, 34, "rgba(236, 253, 245, 0.92)", 1.8, "#FFFFFF");
+
+        // Hot Plasma Center Singularity
+        const sing = ctx.createRadialGradient(coreX, coreY, 0, coreX, coreY, 16);
+        sing.addColorStop(0, "#FFFFFF");
+        sing.addColorStop(0.45, "#6EE7B7");
+        sing.addColorStop(1, "rgba(16,185,129,0)");
+        ctx.fillStyle = sing;
+        ctx.beginPath();
+        ctx.arc(coreX, coreY, 16, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+
+        // -------------------------------------------------------------------
+        // 3. CYBERNETIC HUD FRAME & GLOWING TYPOGRAPHY (LEFT / CENTER-LEFT)
+        // -------------------------------------------------------------------
+        ctx.save();
+        // Outer subtle HUD frame corners
+        const pad = 22;
+        const cornerLen = 22;
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.65)";
+        ctx.lineWidth = 2;
+        const corners = [
+          [pad, pad + cornerLen, pad, pad, pad + cornerLen, pad],
+          [WIDTH - pad - cornerLen, pad, WIDTH - pad, pad, WIDTH - pad, pad + cornerLen],
+          [pad, HEIGHT - pad - cornerLen, pad, HEIGHT - pad, pad + cornerLen, HEIGHT - pad],
+          [WIDTH - pad - cornerLen, HEIGHT - pad, WIDTH - pad, HEIGHT - pad, WIDTH - pad, HEIGHT - pad - cornerLen]
+        ];
+        for (const [x1, y1, x2, y2, x3, y3] of corners) {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.stroke();
+        }
+
+        // Top-right micro telemetry readout
+        ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = "rgba(52, 211, 153, 0.72)";
+        ctx.textAlign = "right";
+        ctx.fillText("NODE // VIVEK-KOUNDAL :: 31.25N 75.70E", WIDTH - 38, 44);
+
+        // Pulsing SYSTEM_ONLINE // v2.0 Status Badge
+        const bx = 66;
+        const by = 92;
+        const bw = 248;
+        const bh = 32;
+        ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+        drawRoundedRect(bx, by, bw, bh, 6);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.68)";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        const dotPulse = 0.5 + 0.5 * Math.sin(tNorm * TAU * 3);
+        ctx.fillStyle = `rgba(52, 211, 153, ${0.45 + 0.55 * dotPulse})`;
+        ctx.shadowColor = "#34D399";
+        ctx.shadowBlur = 10 * dotPulse + 4;
+        ctx.beginPath();
+        ctx.arc(bx + 18, by + bh / 2, 4.5, 0, TAU);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.textAlign = "left";
+        ctx.font = '700 12.5px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = "#A7F3D0";
+        ctx.fillText("SYSTEM_ONLINE // v2.0", bx + 33, by + 20.5);
+
+        // Hero Main Title: VIVEK KOUNDAL
+        ctx.font = '900 66px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+        ctx.shadowColor = "rgba(16, 185, 129, 0.75)";
+        ctx.shadowBlur = 22;
+        const titleGrad = ctx.createLinearGradient(66, 145, 680, 220);
+        titleGrad.addColorStop(0, "#FFFFFF");
+        titleGrad.addColorStop(0.55, "#ECFDF5");
+        titleGrad.addColorStop(1, "#34D399");
+        ctx.fillStyle = titleGrad;
+        ctx.fillText("VIVEK KOUNDAL", 64, 212);
+        ctx.shadowBlur = 0;
+
+        // Neon accent underline bar
+        const barGrad = ctx.createLinearGradient(66, 0, 560, 0);
+        barGrad.addColorStop(0, "#34D399");
+        barGrad.addColorStop(0.6, "#10B981");
+        barGrad.addColorStop(1, "rgba(16, 185, 129, 0)");
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(66, 232, 490, 2.5);
+
+        // Subtitle
+        ctx.font = '700 17.5px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = "#D1FAE5";
+        ctx.shadowColor = "rgba(16, 185, 129, 0.4)";
+        ctx.shadowBlur = 8;
+        ctx.fillText("FULL-STACK  •  DISTRIBUTED SYSTEMS  •  AI TOOLING", 66, 268);
+        ctx.shadowBlur = 0;
+
+        // Sub-caption metadata line
+        ctx.font = '500 13px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = "rgba(148, 163, 184, 0.92)";
+        ctx.fillText("B.TECH CSE (SPE) @ LPU | KALVIUM SQUAD 176  //  SHADER_CORE_ACTIVE", 66, 302);
+
+        // Bottom-left animated audio/telemetry equalizer bars
+        for (let i = 0; i < 18; i++) {
+          const barH = 4 + 14 * (0.5 + 0.5 * Math.sin(tNorm * TAU * 2 + i * 0.55));
+          ctx.fillStyle = i % 3 === 0 ? "#34D399" : "rgba(16, 185, 129, 0.65)";
+          ctx.fillRect(66 + i * 8, 344 - barH, 4, barH);
+        }
+        ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = "rgba(110, 231, 183, 0.78)";
+        ctx.fillText("60FPS WEBGL_CORE :: RENDER_LOCKED", 222, 343);
+
+        // Horizontal sweeping laser scanline
+        const scanY = (tNorm * HEIGHT * 1.15) % (HEIGHT + 40) - 20;
+        const scanGrad = ctx.createLinearGradient(0, scanY - 18, 0, scanY + 6);
+        scanGrad.addColorStop(0, "rgba(16, 185, 129, 0)");
+        scanGrad.addColorStop(0.75, "rgba(52, 211, 153, 0.14)");
+        scanGrad.addColorStop(1, "rgba(236, 253, 245, 0.45)");
+        ctx.fillStyle = scanGrad;
+        ctx.fillRect(0, scanY - 18, WIDTH, 24);
+        ctx.fillStyle = "rgba(167, 243, 208, 0.65)";
+        ctx.fillRect(0, scanY, WIDTH, 1.2);
+
+        ctx.restore();
+      }
+
+      // Deterministic hook for headless capture script
+      window.__LOOP_SECONDS = LOOP_SECONDS;
+      window.__manualMode = false;
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = WIDTH;
+      exportCanvas.height = HEIGHT;
+      const exportCtx = exportCanvas.getContext("2d");
+
+      window.__renderAtNormalized = (tNorm) => {
+        window.__manualMode = true;
+        renderFrame(((tNorm % 1) + 1) % 1);
+        if (gl) gl.finish();
+      };
+
+      window.__captureFrameWebPBase64 = (tNorm, quality = 0.9) => {
+        window.__renderAtNormalized(tNorm);
+        exportCtx.clearRect(0, 0, WIDTH, HEIGHT);
+        exportCtx.drawImage(glCanvas, 0, 0);
+        exportCtx.drawImage(hudCanvas, 0, 0);
+        return exportCanvas.toDataURL("image/webp", quality).split(",")[1];
+      };
+
+      window.__captureFrameBase64 = (tNorm) => {
+        window.__renderAtNormalized(tNorm);
+        exportCtx.clearRect(0, 0, WIDTH, HEIGHT);
+        exportCtx.drawImage(glCanvas, 0, 0);
+        exportCtx.drawImage(hudCanvas, 0, 0);
+        return exportCanvas.toDataURL("image/png").split(",")[1];
+      };
+
+      const start = performance.now();
+      function tick(now) {
+        if (!window.__manualMode) {
+          const elapsed = (now - start) / 1000;
+          const tNorm = (elapsed % LOOP_SECONDS) / LOOP_SECONDS;
+          renderFrame(tNorm);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

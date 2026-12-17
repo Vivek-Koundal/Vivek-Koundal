@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620" role="img" aria-label="Vivek Koundal Featured Engineering Builds">
+  <defs>
+    <linearGradient id="projBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#020617" />
+      <stop offset="100%" stop-color="#09090B" />
+    </linearGradient>
+
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1324" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#050A14" stop-opacity="0.94" />
+    </linearGradient>
+
+    <linearGradient id="cardRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#10B981" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.85" />
+    </linearGradient>
+
+    <linearGradient id="depthShadow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#020617" stop-opacity="0.05" />
+    </linearGradient>
+
+    <filter id="neon" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <style>
+      .mono { font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sans { font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+      @keyframes pulseBorder {
+        0%, 100% { stroke-opacity: 0.35; }
+        50% { stroke-opacity: 0.95; }
+      }
+      @keyframes traceFlow {
+        from { stroke-dashoffset: 480; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes statusPulse {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+      @keyframes spinSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .card-pulse { animation: pulseBorder 3.4s ease-in-out infinite; }
+      .trace { stroke-dasharray: 90 1440; animation: traceFlow 5.2s linear infinite; }
+      .dot-live { animation: statusPulse 1.6s ease-in-out infinite; }
+      .icon-spin { transform-box: fill-box; transform-origin: center; animation: spinSlow 14s linear infinite; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="620" rx="14" fill="url(#projBg)" />
+
+  <!-- Subtle Grid Backdrop -->
+  <g stroke="#10B981" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="100" x2="1280" y2="100" />
+    <line x1="0" y1="200" x2="1280" y2="200" />
+    <line x1="0" y1="300" x2="1280" y2="300" />
+    <line x1="0" y1="400" x2="1280" y2="400" />
+    <line x1="0" y1="500" x2="1280" y2="500" />
+    <line x1="320" y1="0" x2="320" y2="620" />
+    <line x1="640" y1="0" x2="640" y2="620" />
+    <line x1="960" y1="0" x2="960" y2="620" />
+  </g>
+
+  <!-- Section Header -->
+  <text x="42" y="36" class="mono" font-size="12.5" font-weight="700" fill="#34D399" letter-spacing="1.4">
+    &gt;_ FEATURED_ENGINEERING_BUILDS // 2x3_MATRIX
+  </text>
+  <line x1="415" y1="32" x2="1238" y2="32" stroke="#10B981" stroke-opacity="0.3" stroke-width="1" />
+
+  <!-- ==================== ROW 1, COL 1: HELLOCK ==================== -->
+  <g transform="translate(42, 58)">
+    <polygon points="10,10 584,10 594,20 594,174 20,174 10,164" fill="url(#depthShadow)" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="url(#cardGrad)" stroke="url(#cardRim)" stroke-width="1.4" class="card-pulse" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="none" stroke="#6EE7B7" stroke-width="1.8" class="trace" filter="url(#neon)" />
+
+    <!-- 3D Node Icon -->
+    <g transform="translate(36, 38)">
+      <polygon class="icon-spin" points="0,-14 13,-7 13,7 0,14 -13,7 -13,-7" fill="#10B981" fill-opacity="0.16" stroke="#34D399" stroke-width="1.5" />
+      <circle cx="0" cy="0" r="3" fill="#ECFDF5" />
+    </g>
+
+    <text x="64" y="36" class="sans" font-size="21" font-weight="800" fill="#F8FAFC">Hellock</text>
+    <rect x="404" y="18" width="160" height="22" rx="5" fill="#059669" fill-opacity="0.22" stroke="#10B981" stroke-opacity="0.55" />
+    <circle class="dot-live" cx="418" cy="29" r="3.5" fill="#34D399" />
+    <text x="430" y="33" class="mono" font-size="10" font-weight="700" fill="#A7F3D0">DISTRIBUTED SYS</text>
+
+    <text x="24" y="76" class="sans" font-size="13.5" fill="#CBD5E1">
+      Fault-tolerant distributed object storage engine featuring
+    </text>
+    <text x="24" y="96" class="sans" font-size="13.5" fill="#CBD5E1">
+      multi-node replication, quorum sync &amp; automated failover.
+    </text>
+
+    <line x1="24" y1="118" x2="560" y2="118" stroke="#1E293B" stroke-width="1" />
+    <text x="24" y="142" class="mono" font-size="11" font-weight="600" fill="#34D399">
+      REPLICATION • FAILOVER • OBJECT_STORAGE
+    </text>
+    <text x="560" y="142" text-anchor="end" class="mono" font-size="11" fill="#64748B">
+      github.com/Vivek-Koundal/Hellock
+    </text>
+  </g>
+
+  <!-- ==================== ROW 1, COL 2: RASOILINK ==================== -->
+  <g transform="translate(654, 58)">
+    <polygon points="10,10 584,10 594,20 594,174 20,174 10,164" fill="url(#depthShadow)" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="url(#cardGrad)" stroke="url(#cardRim)" stroke-width="1.4" class="card-pulse" style="animation-delay:0.5s" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="none" stroke="#6EE7B7" stroke-width="1.8" class="trace" style="animation-delay:-1.2s" filter="url(#neon)" />
+
+    <g transform="translate(36, 38)">
+      <circle class="icon-spin" cx="0" cy="0" r="13" fill="none" stroke="#34D399" stroke-width="1.5" stroke-dasharray="5 3" />
+      <circle cx="0" cy="0" r="4" fill="#34D399" />
+    </g>
+
+    <text x="64" y="36" class="sans" font-size="21" font-weight="800" fill="#F8FAFC">RasoiLink</text>
+    <rect x="444" y="18" width="120" height="22" rx="5" fill="#10B981" fill-opacity="0.22" stroke="#34D399" stroke-opacity="0.65" />
+    <circle class="dot-live" cx="458" cy="29" r="3.5" fill="#34D399" />
+    <text x="470" y="33" class="mono" font-size="10" font-weight="700" fill="#ECFDF5">LIVE_DEPLOY</text>
+
+    <text x="24" y="76" class="sans" font-size="13.5" fill="#CBD5E1">
+      AI-powered food redistribution web app estimating meal
+    </text>
+    <text x="24" y="96" class="sans" font-size="13.5" fill="#CBD5E1">
+      shelf life &amp; safety dispatch under FSSAI guidelines.
+    </text>
+
+    <line x1="24" y1="118" x2="560" y2="118" stroke="#1E293B" stroke-width="1" />
+    <text x="24" y="142" class="mono" font-size="11" font-weight="600" fill="#34D399">
+      NEXT.JS • AI_SHELF_LIFE • FSSAI
+    </text>
+    <text x="560" y="142" text-anchor="end" class="mono" font-size="11" fill="#64748B">
+      rasoi-link.vercel.app
+    </text>
+  </g>
+
+  <!-- ==================== ROW 2, COL 1: TRICKME ==================== -->
+  <g transform="translate(42, 240)">
+    <polygon points="10,10 584,10 594,20 594,174 20,174 10,164" fill="url(#depthShadow)" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="url(#cardGrad)" stroke="url(#cardRim)" stroke-width="1.4" class="card-pulse" style="animation-delay:1.0s" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="none" stroke="#6EE7B7" stroke-width="1.8" class="trace" style="animation-delay:-2.4s" filter="url(#neon)" />
+
+    <g transform="translate(36, 38)">
+      <rect class="icon-spin" x="-10" y="-10" width="20" height="20" rx="3" fill="#10B981" fill-opacity="0.14" stroke="#34D399" stroke-width="1.5" />
+      <circle cx="0" cy="0" r="3" fill="#ECFDF5" />
+    </g>
+
+    <text x="64" y="36" class="sans" font-size="21" font-weight="800" fill="#F8FAFC">TrickMe</text>
+    <rect x="444" y="18" width="120" height="22" rx="5" fill="#10B981" fill-opacity="0.22" stroke="#34D399" stroke-opacity="0.65" />
+    <circle class="dot-live" cx="458" cy="29" r="3.5" fill="#34D399" />
+    <text x="470" y="33" class="mono" font-size="10" font-weight="700" fill="#ECFDF5">LIVE_DEPLOY</text>
+
+    <text x="24" y="76" class="sans" font-size="13.5" fill="#CBD5E1">
+      Live interactive full-stack web application engineered for
+    </text>
+    <text x="24" y="96" class="sans" font-size="13.5" fill="#CBD5E1">
+      real-time user engagement &amp; low-latency cloud delivery.
+    </text>
+
+    <line x1="24" y1="118" x2="560" y2="118" stroke="#1E293B" stroke-width="1" />
+    <text x="24" y="142" class="mono" font-size="11" font-weight="600" fill="#34D399">
+      REACT • TYPESCRIPT • VERCEL_EDGE
+    </text>
+    <text x="560" y="142" text-anchor="end" class="mono" font-size="11" fill="#64748B">
+      trickme-web.vercel.app
+    </text>
+  </g>
+
+  <!-- ==================== ROW 2, COL 2: JARVIS-1STGEN ==================== -->
+  <g transform="translate(654, 240)">
+    <polygon points="10,10 584,10 594,20 594,174 20,174 10,164" fill="url(#depthShadow)" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="url(#cardGrad)" stroke="url(#cardRim)" stroke-width="1.4" class="card-pulse" style="animation-delay:1.5s" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="none" stroke="#6EE7B7" stroke-width="1.8" class="trace" style="animation-delay:-3.1s" filter="url(#neon)" />
+
+    <g transform="translate(36, 38)">
+      <polygon class="icon-spin" points="0,-14 12,10 -12,10" fill="#10B981" fill-opacity="0.16" stroke="#34D399" stroke-width="1.5" />
+      <circle cx="0" cy="2" r="2.8" fill="#ECFDF5" />
+    </g>
+
+    <text x="64" y="36" class="sans" font-size="21" font-weight="800" fill="#F8FAFC">Jarvis-1stgen</text>
+    <rect x="434" y="18" width="130" height="22" rx="5" fill="#059669" fill-opacity="0.22" stroke="#10B981" stroke-opacity="0.55" />
+    <circle class="dot-live" cx="448" cy="29" r="3.5" fill="#34D399" />
+    <text x="460" y="33" class="mono" font-size="10" font-weight="700" fill="#A7F3D0">WIN32 // LOCAL</text>
+
+    <text x="24" y="76" class="sans" font-size="13.5" fill="#CBD5E1">
+      Windows desktop HUD overlay assistant powered by native
+    </text>
+    <text x="24" y="96" class="sans" font-size="13.5" fill="#CBD5E1">
+      Win32 API hooks, automation pipelines &amp; local AI inference.
+    </text>
+
+    <line x1="24" y1="118" x2="560" y2="118" stroke="#1E293B" stroke-width="1" />
+    <text x="24" y="142" class="mono" font-size="11" font-weight="600" fill="#34D399">
+      WIN32_APIS • PYTHON • LOCAL_AI
+    </text>
+    <text x="560" y="142" text-anchor="end" class="mono" font-size="11" fill="#64748B">
+      github.com/Vivek-Koundal/Jarvis-1stgen
+    </text>
+  </g>
+
+  <!-- ==================== ROW 3, COL 1: STUDYSYNC-AI (SYLLABIQ) ==================== -->
+  <g transform="translate(42, 422)">
+    <polygon points="10,10 584,10 594,20 594,174 20,174 10,164" fill="url(#depthShadow)" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="url(#cardGrad)" stroke="url(#cardRim)" stroke-width="1.4" class="card-pulse" style="animation-delay:2.0s" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="none" stroke="#6EE7B7" stroke-width="1.8" class="trace" style="animation-delay:-4.0s" filter="url(#neon)" />
+
+    <g transform="translate(36, 38)">
+      <ellipse class="icon-spin" cx="0" cy="0" rx="14" ry="7" fill="none" stroke="#34D399" stroke-width="1.5" />
+      <ellipse class="icon-spin" cx="0" cy="0" rx="7" ry="14" fill="none" stroke="#10B981" stroke-width="1.5" />
+      <circle cx="0" cy="0" r="3" fill="#FFFFFF" />
+    </g>
+
+    <text x="64" y="36" class="sans" font-size="21" font-weight="800" fill="#F8FAFC">StudySync-AI (SyllabiQ)</text>
+    <rect x="424" y="18" width="140" height="22" rx="5" fill="#059669" fill-opacity="0.22" stroke="#10B981" stroke-opacity="0.55" />
+    <circle class="dot-live" cx="438" cy="29" r="3.5" fill="#34D399" />
+    <text x="450" y="33" class="mono" font-size="10" font-weight="700" fill="#A7F3D0">META_HACKATHON</text>
+
+    <text x="24" y="76" class="sans" font-size="13.5" fill="#CBD5E1">
+      AI syllabus-to-timetable generator &amp; TypeScript PDF parser.
+    </text>
+    <text x="24" y="96" class="sans" font-size="13.5" fill="#CBD5E1">
+      Meta Global AI Dev Hackathon (Indie Track) • XERJ Corpus Hub.
+    </text>
+
+    <line x1="24" y1="118" x2="560" y2="118" stroke="#1E293B" stroke-width="1" />
+    <text x="24" y="142" class="mono" font-size="11" font-weight="600" fill="#34D399">
+      TYPESCRIPT • PDF_PARSER • GEMINI_AI
+    </text>
+    <text x="560" y="142" text-anchor="end" class="mono" font-size="11" fill="#64748B">
+      XERJ Corpus Indexed
+    </text>
+  </g>
+
+  <!-- ==================== ROW 3, COL 2: JALRAKSHAK ==================== -->
+  <g transform="translate(654, 422)">
+    <polygon points="10,10 584,10 594,20 594,174 20,174 10,164" fill="url(#depthShadow)" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="url(#cardGrad)" stroke="url(#cardRim)" stroke-width="1.4" class="card-pulse" style="animation-delay:2.5s" />
+    <rect x="0" y="0" width="584" height="164" rx="12" fill="none" stroke="#6EE7B7" stroke-width="1.8" class="trace" style="animation-delay:-0.5s" filter="url(#neon)" />
+
+    <g transform="translate(36, 38)">
+      <path d="M0,-13 C8,-3 11,4 11,7 A11,11 0 1,1 -11,7 C-11,4 -8,-3 0,-13 Z" fill="#10B981" fill-opacity="0.18" stroke="#34D399" stroke-width="1.5" />
+      <circle cx="0" cy="5" r="3" fill="#ECFDF5" />
+    </g>
+
+    <text x="64" y="36" class="sans" font-size="21" font-weight="800" fill="#F8FAFC">JalRakshak</text>
+    <rect x="444" y="18" width="120" height="22" rx="5" fill="#10B981" fill-opacity="0.22" stroke="#34D399" stroke-opacity="0.65" />
+    <circle class="dot-live" cx="458" cy="29" r="3.5" fill="#34D399" />
+    <text x="470" y="33" class="mono" font-size="10" font-weight="700" fill="#ECFDF5">LIVE_DEPLOY</text>
+
+    <text x="24" y="76" class="sans" font-size="13.5" fill="#CBD5E1">
+      Crowdsourced water-quality monitor &amp; Web Canvas colorimetric
+    </text>
+    <text x="24" y="96" class="sans" font-size="13.5" fill="#CBD5E1">
+      test-strip scanner backed by Supabase (Amazon Hackathon).
+    </text>
+
+    <line x1="24" y1="118" x2="560" y2="118" stroke="#1E293B" stroke-width="1" />
+    <text x="24" y="142" class="mono" font-size="11" font-weight="600" fill="#34D399">
+      WEB_CANVAS • SUPABASE • COLORIMETRY
+    </text>
+    <text x="560" y="142" text-anchor="end" class="mono" font-size="11" fill="#64748B">
+      jalrakshak0101.netlify.app
+    </text>
+  </g>
+</svg>

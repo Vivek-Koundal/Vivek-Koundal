@@ -1,0 +1,11 @@
+{
+  "name": "vivek-koundal-profile",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Futuristic 3D WebGL & 60fps vector motion-graphics GitHub profile for Vivek Koundal",
+  "scripts": {
+    "capture": "node scripts/capture-scenes.mjs --fps 24",
+    "capture:hq": "node scripts/capture-scenes.mjs --fps 30"
+  }
+}

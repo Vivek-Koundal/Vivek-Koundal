@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vivek Koundal // Interactive 3D WebGL Showcase</title>
+  <meta name="description" content="Vivek Koundal — Full-Stack Engineer, Distributed Systems & AI Tooling. Interactive WebGL shader & 3D motion-graphics showcase." />
+  <style>
+    :root {
+      --bg-obsidian: #020617;
+      --bg-void: #09090B;
+      --emerald: #10B981;
+      --emerald-bright: #34D399;
+      --emerald-deep: #059669;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --glass: rgba(7, 13, 26, 0.72);
+      --border: rgba(16, 185, 129, 0.34);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg-obsidian); color: var(--text-main); }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-obsidian);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Fullscreen Interactive WebGL + Particle Canvas Backdrop */
+    #bg-webgl, #bg-particles {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+    }
+    #bg-webgl { z-index: 0; }
+    #bg-particles { z-index: 1; }
+
+    /* Interactive HUD Controls */
+    .hud-bar {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 30;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+      color: var(--emerald-bright);
+    }
+    .hud-btn {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #ECFDF5;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.2s ease;
+    }
+    .hud-btn:hover {
+      background: rgba(16, 185, 129, 0.32);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 72px 24px 80px;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      align-items: center;
+      min-height: 440px;
+      padding: 36px;
+      background: linear-gradient(135deg, rgba(6, 14, 30, 0.82), rgba(9, 9, 11, 0.76));
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      border-radius: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 60px rgba(16, 185, 129, 0.12);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(5, 150, 105, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #A7F3D0;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 12px var(--emerald-bright);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, #FFFFFF, #ECFDF5 55%, #34D399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
+      line-height: 1.08;
+    }
+    .hero-sub {
+      margin-top: 12px;
+      color: #D1FAE5;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .hero-meta {
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #020617;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
+    }
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.72);
+      color: #E2E8F0;
+      border: 1px solid rgba(52, 211, 153, 0.42);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.45);
+    }
+    #core-canvas {
+      width: 100%;
+      max-width: 340px;
+      height: 320px;
+      display: block;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 54px 0 22px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      letter-spacing: 0.12em;
+    }
+    .sec-head::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.55), transparent);
+    }
+
+    /* Glass Terminal */
+    .terminal {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .lights { display: flex; gap: 7px; }
+    .lights span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .term-body {
+      padding: 22px 24px;
+      font-size: 13.5px;
+      display: grid;
+      gap: 11px;
+    }
+    .term-line { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cmd { color: var(--emerald-bright); font-weight: 700; min-width: 175px; }
+    .val { color: #E2E8F0; }
+
+    /* Grid Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--emerald-bright);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.22);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card h3 { font-size: 19px; font-weight: 800; color: #F8FAFC; }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #A7F3D0;
+      white-space: nowrap;
+    }
+    .card p { font-size: 13.5px; color: #CBD5E1; margin-bottom: 14px; }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 11.5px;
+      color: var(--emerald-bright);
+    }
+    .card-foot a {
+      color: #ECFDF5;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(52, 211, 153, 0.6);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #D1FAE5;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding: 24px;
+      text-align: center;
+      border-top: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; text-align: left; }
+      .hud-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-webgl"></canvas>
+  <canvas id="bg-particles"></canvas>
+
+  <div class="hud-bar mono">
+    <span id="fps-readout">60 FPS</span>
+    <button class="hud-btn" id="toggle-speed">WARP: 1x</button>
+    <button class="hud-btn" id="pulse-core">PULSE CORE</button>
+  </div>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="status-pill mono">
+          <span class="dot"></span>
+          SYSTEM_ONLINE // v2.0 • WEBGL SHADER ACTIVE
+        </div>
+        <h1>VIVEK KOUNDAL</h1>
+        <p class="hero-sub mono">FULL-STACK • DISTRIBUTED SYSTEMS • AI TOOLING</p>
+        <p class="hero-meta">
+          B.Tech CSE (Software Product Engineering) @ Lovely Professional University (Kalvium Program, Squad 176) • ~8 CGPA in Sem 1 Continuous Assessments.<br />
+          Jalandhar, Punjab, India • Originally from Jassur Gangath, Kangra, Himachal Pradesh.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/Vivek-Koundal" target="_blank" rel="noreferrer">GitHub Profile</a>
+          <a class="btn btn-ghost" href="https://vivek-portfolio-12.netlify.app" target="_blank" rel="noreferrer">Portfolio (Netlify)</a>
+          <a class="btn btn-ghost" href="https://portfolio-kappa-five-ygg1seoizb.vercel.app/" target="_blank" rel="noreferrer">Portfolio (Vercel)</a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/vivek-koundal-977b42332" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a class="btn btn-ghost" href="mailto:koundalvivek073@gmail.com">Email</a>
+        </div>
+      </div>
+      <div>
+        <canvas id="core-canvas" width="340" height="320" title="Move cursor or click to energize 3D core"></canvas>
+      </div>
+    </section>
+
+    <!-- Runtime Terminal -->
+    <div class="sec-head mono">&gt;_ ACTIVE_RUNTIME // SYSTEM_SPECS</div>
+    <section class="terminal">
+      <div class="term-bar mono">
+        <div class="lights">
+          <span style="background:#EF4444"></span>
+          <span style="background:#F59E0B"></span>
+          <span style="background:#10B981"></span>
+        </div>
+        <span>vivek@kalvium-squad176: ~/runtime-spec</span>
+        <span style="color:#34D399">LIVE // INTERACTIVE</span>
+      </div>
+      <div class="term-body mono">
+        <div class="term-line"><span class="cmd">$ shipping --live</span><span class="val">TrickMe, RasoiLink &amp; StudySync-AI</span></div>
+        <div class="term-line"><span class="cmd">$ focus --systems</span><span class="val">Distributed Storage, Win32 &amp; AI Tooling</span></div>
+        <div class="term-line"><span class="cmd">$ edu</span><span class="val">B.Tech CSE (Software Product Engineering) @ LPU | Kalvium (Squad 176)</span></div>
+        <div class="term-line"><span class="cmd">$ stack</span><span class="val">Java | Python | JS/TS | React | Next.js | Node.js | Supabase | Firebase</span></div>
+        <div class="term-line"><span class="cmd">$ status</span><span class="val" style="color:#34D399">Open to SWE Internships (Year 2 / Sem 3) &amp; Collabs</span></div>
+      </div>
+    </section>
+
+    <!-- Featured Engineering Builds -->
+    <div class="sec-head mono">&gt;_ FEATURED_ENGINEERING_BUILDS</div>
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-top">
+          <h3>Hellock</h3>
+          <span class="badge mono">DISTRIBUTED SYS</span>
+        </div>
+        <p>Fault-tolerant distributed object storage system with multi-node replication &amp; automated failover.</p>
+        <div class="card-foot mono">
+          <span>Replication • Failover</span>
+          <a href="https://github.com/Vivek-Koundal/Hellock" target="_blank" rel="noreferrer">Repo &rarr;</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>RasoiLink</h3>
+          <span class="badge mono">LIVE DEPLOY</span>
+        </div>
+        <p>AI-powered food redistribution web app estimating meal shelf life under FSSAI guidelines.</p>
+        <div class="card-foot mono">
+          <span>Next.js • AI Shelf-Life</span>
+          <div>
+            <a href="https://rasoi-link.vercel.app" target="_blank" rel="noreferrer">Launch App</a> &middot;
+            <a href="https://github.com/Vivek-Koundal/RasoiLink" target="_blank" rel="noreferrer">Repo</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>TrickMe</h3>
+          <span class="badge mono">LIVE DEPLOY</span>
+        </div>
+        <p>Live interactive full-stack web application deployed for low-latency real-time workflows.</p>
+        <div class="card-foot mono">
+          <span>React • TypeScript</span>
+          <div>
+            <a href="https://trickme-web.vercel.app" target="_blank" rel="noreferrer">Launch App</a> &middot;
+            <a href="https://github.com/Vivek-Koundal/TrickMe" target="_blank" rel="noreferrer">Repo</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>Jarvis-1stgen</h3>
+          <span class="badge mono">WIN32 // LOCAL AI</span>
+        </div>
+        <p>Windows desktop overlay assistant powered by Win32 APIs &amp; local AI inference.</p>
+        <div class="card-foot mono">
+          <span>Win32 APIs • Python</span>
+          <a href="https://github.com/Vivek-Koundal/Jarvis-1stgen" target="_blank" rel="noreferrer">Repo &rarr;</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>StudySync-AI (SyllabiQ)</h3>
+          <span class="badge mono">META HACKATHON</span>
+        </div>
+        <p>AI syllabus-to-timetable generator &amp; TypeScript PDF parser (Meta Global AI Developer Hackathon — Indie Dev Track; indexed in XERJ Corpus Hub).</p>
+        <div class="card-foot mono">
+          <span>TypeScript • PDF Parser • XERJ</span>
+          <a href="https://github.com/Vivek-Koundal" target="_blank" rel="noreferrer">Explore &rarr;</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>JalRakshak</h3>
+          <span class="badge mono">LIVE // AMAZON</span>
+        </div>
+        <p>Crowdsourced water-quality monitoring &amp; Web Canvas colorimetric test-strip scanner backed by Supabase.</p>
+        <div class="card-foot mono">
+          <span>Web Canvas • Supabase</span>
+          <a href="https://jalrakshak0101.netlify.app" target="_blank" rel="noreferrer">Launch App &rarr;</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>IntegrityScanner_v4</h3>
+          <span class="badge mono">SECURITY TOOLING</span>
+        </div>
+        <p>Python device-integrity &amp; browser-extension auditing tool for automated endpoint verification.</p>
+        <div class="card-foot mono">
+          <span>Python • Browser Auditing</span>
+          <a href="https://github.com/Vivek-Koundal" target="_blank" rel="noreferrer">GitHub &rarr;</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>ESP32 Smart Weather Music</h3>
+          <span class="badge mono">IOT // EMBEDDED</span>
+        </div>
+        <p>ESP32 IoT Smart Weather-Based Music System integrating DHT11, OLED displays, DFPlayer Mini &amp; PAM8403.</p>
+        <div class="card-foot mono">
+          <span>ESP32 • DHT11 • OLED • DFPlayer</span>
+          <a href="https://github.com/Vivek-Koundal" target="_blank" rel="noreferrer">GitHub &rarr;</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Hackathons & Tech Stack -->
+    <div class="sec-head mono">&gt;_ HACKATHONS_AND_STACK</div>
+    <section class="grid-3">
+      <div class="card">
+        <div class="card-top">
+          <h3>Achievements</h3>
+          <span class="badge mono">HONORS</span>
+        </div>
+        <p>
+          &bull; <strong>Meta Global AI Developer Hackathon</strong> (Indie Dev Track) — <em>StudySync-AI</em><br />
+          &bull; <strong>Build, Ship, Shape: Amazon Developer Hackathon</strong> — <em>JalRakshak</em><br />
+          &bull; <strong>Team Conspiracy</strong> — Trophy &amp; certificate winner at LPU (Dec 2026)
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3>Core Stack</h3>
+          <span class="badge mono">SOFTWARE</span>
+        </div>
+        <div class="tags mono">
+          <span class="tag">Java</span><span class="tag">Python</span><span class="tag">JavaScript</span>
+          <span class="tag">TypeScript</span><span class="tag">HTML</span><span class="tag">React</span>
+          <span class="tag">Node.js</span><span class="tag">Next.js</span><span class="tag">Supabase</span>
+          <span class="tag">Firebase</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3>Hardware &amp; AI Cloud</h3>
+          <span class="badge mono">SYSTEMS</span>
+        </div>
+        <div class="tags mono">
+          <span class="tag">Win32 APIs</span><span class="tag">ESP32</span><span class="tag">DHT11</span>
+          <span class="tag">OLED</span><span class="tag">DFPlayer Mini</span><span class="tag">PAM8403</span>
+          <span class="tag">Gemini APIs</span><span class="tag">OpenRouter</span><span class="tag">Vercel</span>
+          <span class="tag">Netlify</span><span class="tag">Render</span><span class="tag">Cursor</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mono">
+      VIVEK KOUNDAL // SYSTEM_ACTIVE // <a href="mailto:koundalvivek073@gmail.com" style="color:#34D399">koundalvivek073@gmail.com</a>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const TAU = Math.PI * 2;
+      let speedMult = 1.0;
+      let shockwave = 0.0;
+      const mouse = { x: 0, y: 0, px: -999, py: -999 };
+
+      window.addEventListener("mousemove", (e) => {
+        mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+        mouse.px = e.clientX;
+        mouse.py = e.clientY;
+      });
+      window.addEventListener("click", () => { shockwave = 1.0; });
+
+      document.getElementById("toggle-speed").addEventListener("click", (e) => {
+        speedMult = speedMult === 1.0 ? 2.5 : 1.0;
+        e.target.textContent = `WARP: ${speedMult}x`;
+      });
+      document.getElementById("pulse-core").addEventListener("click", () => {
+        shockwave = 1.2;
+      });
+
+      // 1. Background WebGL Perspective Grid Shader
+      const glCanvas = document.getElementById("bg-webgl");
+      const gl = glCanvas.getContext("webgl", { alpha: false, antialias: true });
+
+      const vs = `attribute vec2 p; varying vec2 v; void main(){ v = p*0.5+0.5; gl_Position = vec4(p,0.0,1.0); }`;
+      const fs = `
+        precision highp float;
+        varying vec2 v;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform vec2 uMouse;
+        uniform float uPulse;
+
+        float grid(vec2 c, float w) {
+          vec2 q = abs(fract(c - 0.5) - 0.5);
+          vec2 d = smoothstep(vec2(w), vec2(0.0), q);
+          return max(d.x, d.y);
+        }
+
+        void main() {
+          vec2 aspect = vec2(uRes.x / max(uRes.y, 1.0), 1.0);
+          vec2 p = (v - 0.5) * aspect;
+          float hY = 0.08 - uMouse.y * 0.05;
+
+          vec3 col = mix(vec3(0.008, 0.024, 0.090), vec3(0.018, 0.032, 0.078), 1.0 - v.y);
+          float hGlow = exp(-abs(p.y - hY) * 20.0) * 0.55 + exp(-abs(p.y - hY) * 70.0) * 0.7;
+          col += vec3(0.08, 0.78, 0.52) * hGlow;
+
+          if (p.y < hY - 0.002) {
+            float ry = hY - p.y;
+            float depth = 0.9 / ry;
+            float wx = (p.x - uMouse.x * 0.2) * depth;
+            float wz = depth + uTime * 2.2;
+            float aa = clamp(0.025 + depth * 0.004, 0.02, 0.16);
+            float g = grid(vec2(wx * 0.55, wz * 0.55), aa);
+            float pulse = pow(max(0.0, sin(wz * 0.4 - uTime * 3.0)), 6.0) + uPulse * 0.4;
+            float fog = exp(-depth * 0.09) * smoothstep(0.0, 0.07, ry);
+            col += mix(vec3(0.02, 0.58, 0.41), vec3(0.25, 0.95, 0.68), min(1.0, pulse)) * g * fog * 0.95;
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      let uRes, uTime, uMouse, uPulse;
+      if (gl) {
+        const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
+        const pr = gl.createProgram();
+        gl.attachShader(pr, comp(gl.VERTEX_SHADER, vs));
+        gl.attachShader(pr, comp(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(pr);
+        gl.useProgram(pr);
+        const b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(pr, "p");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        uRes = gl.getUniformLocation(pr, "uRes");
+        uTime = gl.getUniformLocation(pr, "uTime");
+        uMouse = gl.getUniformLocation(pr, "uMouse");
+        uPulse = gl.getUniformLocation(pr, "uPulse");
+      }
+
+      // 2. Interactive Particle Physics Canvas
+      const pCanvas = document.getElementById("bg-particles");
+      const pCtx = pCanvas.getContext("2d");
+      const pts = Array.from({ length: 70 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: -0.25 - Math.random() * 0.6,
+        r: 1 + Math.random() * 2
+      }));
+
+      // 3. Interactive 3D Gyroscopic Core Canvas
+      const cCanvas = document.getElementById("core-canvas");
+      const cCtx = cCanvas.getContext("2d");
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const icoVerts = [
+        [-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],
+        [0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],
+        [phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]
+      ].map(v => { const l = Math.hypot(...v); return v.map(c => c / l); });
+      const icoEdges = [];
+      for (let i = 0; i < icoVerts.length; i++) {
+        for (let j = i + 1; j < icoVerts.length; j++) {
+          if (Math.hypot(icoVerts[i][0]-icoVerts[j][0], icoVerts[i][1]-icoVerts[j][1], icoVerts[i][2]-icoVerts[j][2]) < 1.15) {
+            icoEdges.push([i, j]);
+          }
+        }
+      }
+
+      const rot = (p, ax, ay, az) => {
+        let [x, y, z] = p;
+        let c = Math.cos(ax), s = Math.sin(ax); [y, z] = [y*c - z*s, y*s + z*c];
+        c = Math.cos(ay); s = Math.sin(ay); [x, z] = [x*c + z*s, -x*s + z*c];
+        c = Math.cos(az); s = Math.sin(az); [x, y] = [x*c - y*s, x*s + y*c];
+        return [x, y, z];
+      };
+      const proj = (p, cx, cy, sc) => {
+        const f = 4 / (p[2] + 4);
+        return { x: cx + p[0] * sc * f, y: cy + p[1] * sc * f, z: p[2] };
+      };
+
+      function resize() {
+        glCanvas.width = pCanvas.width = window.innerWidth;
+        glCanvas.height = pCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      let simTime = 0;
+      let last = performance.now();
+      let frames = 0;
+      let fpsTimer = last;
+      const fpsEl = document.getElementById("fps-readout");
+
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        simTime += dt * speedMult;
+        shockwave = Math.max(0, shockwave - dt * 1.8);
+
+        frames++;
+        if (now - fpsTimer >= 500) {
+          fpsEl.textContent = `${Math.round((frames * 1000) / (now - fpsTimer))} FPS`;
+          frames = 0;
+          fpsTimer = now;
+        }
+
+        if (gl) {
+          gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+          gl.uniform2f(uRes, glCanvas.width, glCanvas.height);
+          gl.uniform1f(uTime, simTime);
+          gl.uniform2f(uMouse, mouse.x, mouse.y);
+          gl.uniform1f(uPulse, shockwave);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        // Particle physics with cursor repulsion
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        for (const pt of pts) {
+          const dx = pt.x - mouse.px;
+          const dy = pt.y - mouse.py;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130 && dist > 1) {
+            pt.x += (dx / dist) * (1.8 + shockwave * 5);
+            pt.y += (dy / dist) * (1.8 + shockwave * 5);
+          }
+          pt.x = (pt.x + pt.vx * speedMult + pCanvas.width) % pCanvas.width;
+          pt.y = (pt.y + pt.vy * speedMult + pCanvas.height) % pCanvas.height;
+          pCtx.fillStyle = "rgba(52, 211, 153, 0.55)";
+          pCtx.beginPath();
+          pCtx.arc(pt.x, pt.y, pt.r, 0, TAU);
+          pCtx.fill();
+        }
+
+        // 3D Gyroscopic Core
+        const w = cCanvas.width, h = cCanvas.height, cx = w / 2, cy = h / 2;
+        cCtx.clearRect(0, 0, w, h);
+        cCtx.save();
+        cCtx.globalCompositeOperation = "lighter";
+        const g = cCtx.createRadialGradient(cx, cy, 4, cx, cy, 130 + shockwave * 24);
+        g.addColorStop(0, "rgba(255,255,255,0.55)");
+        g.addColorStop(0.25, "rgba(52,211,153,0.35)");
+        g.addColorStop(1, "rgba(2,6,23,0)");
+        cCtx.fillStyle = g;
+        cCtx.beginPath();
+        cCtx.arc(cx, cy, 130 + shockwave * 24, 0, TAU);
+        cCtx.fill();
+
+        const drawRing = (rad, rx, ry, rz, col) => {
+          cCtx.strokeStyle = col;
+          cCtx.lineWidth = 2;
+          cCtx.beginPath();
+          for (let i = 0; i <= 64; i++) {
+            const a = (i / 64) * TAU;
+            const p = proj(rot([Math.cos(a), Math.sin(a), 0], rx, ry, rz), cx, cy, rad);
+            if (i === 0) cCtx.moveTo(p.x, p.y);
+            else cCtx.lineTo(p.x, p.y);
+          }
+          cCtx.stroke();
+        };
+
+        drawRing(116, 1.1 + mouse.y * 0.35, simTime * 0.6, simTime, "#059669");
+        drawRing(98, -0.7 + simTime * 0.9, 0.8 + mouse.x * 0.35, 0.4, "#10B981");
+        drawRing(78, 0.4, -simTime * 1.1, 1.1, "#34D399");
+
+        const pVerts = icoVerts.map(v => proj(rot(v, simTime * 0.8 + mouse.y * 0.5, simTime + mouse.x * 0.5, 0.3), cx, cy, 56 + shockwave * 8));
+        cCtx.strokeStyle = "rgba(167, 243, 208, 0.9)";
+        cCtx.lineWidth = 1.6;
+        for (const [i, j] of icoEdges) {
+          cCtx.beginPath();
+          cCtx.moveTo(pVerts[i].x, pVerts[i].y);
+          cCtx.lineTo(pVerts[j].x, pVerts[j].y);
+          cCtx.stroke();
+        }
+        cCtx.restore();
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
