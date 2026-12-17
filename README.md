@@ -10,11 +10,8 @@
   <a href="https://vivek-koundal.github.io/Vivek-Koundal/" target="_blank" rel="noreferrer">
     <img src="https://img.shields.io/badge/LAUNCH_INTERACTIVE_3D_WEBGL-020617?style=for-the-badge&logo=webgl&logoColor=34D399&labelColor=059669" alt="Launch Interactive 3D WebGL Showcase" />
   </a>
-  <a href="https://vivek-portfolio-12.netlify.app" target="_blank" rel="noreferrer">
-    <img src="https://img.shields.io/badge/PORTFOLIO-09090B?style=for-the-badge&logo=netlify&logoColor=10B981" alt="Portfolio Netlify" />
-  </a>
   <a href="https://portfolio-kappa-five-ygg1seoizb.vercel.app/" target="_blank" rel="noreferrer">
-    <img src="https://img.shields.io/badge/PORTFOLIO_V2-09090B?style=for-the-badge&logo=vercel&logoColor=34D399" alt="Portfolio Vercel" />
+    <img src="https://img.shields.io/badge/PORTFOLIO-09090B?style=for-the-badge&logo=vercel&logoColor=10B981" alt="Portfolio" />
   </a>
   <a href="https://www.linkedin.com/in/vivek-koundal-977b42332" target="_blank" rel="noreferrer">
     <img src="https://img.shields.io/badge/LINKEDIN-09090B?style=for-the-badge&logo=linkedin&logoColor=0A66C2" alt="LinkedIn" />
