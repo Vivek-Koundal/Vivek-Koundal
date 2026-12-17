@@ -48,7 +48,7 @@
 <p align="center">
   <sub><strong>Hardware &amp; Systems:</strong> Win32 APIs • ESP32 • DHT11 • OLED Displays • DFPlayer Mini • PAM8403</sub><br/>
   <sub><strong>AI &amp; Cloud Tooling:</strong> Google AI Studio (Gemini APIs) • OpenRouter • GitHub Copilot • Cursor • Render</sub><br/>
-  <sub><strong>Location:</strong> Jalandhar, Punjab, India (Originally from Jassur Gangath, Kangra, HP) • <strong>Sem 1 CA:</strong> ~8 CGPA</sub>
+  <sub><strong>Location:</strong> Jalandhar, Punjab, India (Originally from Jassur Gangath, Kangra, HP)</sub>
 </p>
 
 <br/>

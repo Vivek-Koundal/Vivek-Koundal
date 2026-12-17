@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vivek Koundal // Interactive 3D WebGL Showcase</title>
-  <meta name="description" content="Vivek Koundal — Full-Stack Engineer, Distributed Systems & AI Tooling. Interactive WebGL shader & 3D motion-graphics showcase." />
+  <meta name="description"
+    content="Vivek Koundal — Full-Stack Engineer, Distributed Systems & AI Tooling. Interactive WebGL shader & 3D motion-graphics showcase." />
   <style>
     :root {
       --bg-obsidian: #020617;
@@ -18,28 +20,46 @@
       --border: rgba(16, 185, 129, 0.34);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg-obsidian); color: var(--text-main); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-obsidian);
+      color: var(--text-main);
+    }
+
     body {
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg-obsidian);
       overflow-x: hidden;
       line-height: 1.6;
     }
+
     .mono {
       font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     /* Fullscreen Interactive WebGL + Particle Canvas Backdrop */
-    #bg-webgl, #bg-particles {
+    #bg-webgl,
+    #bg-particles {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       pointer-events: none;
     }
-    #bg-webgl { z-index: 0; }
-    #bg-particles { z-index: 1; }
+
+    #bg-webgl {
+      z-index: 0;
+    }
+
+    #bg-particles {
+      z-index: 1;
+    }
 
     /* Interactive HUD Controls */
     .hud-bar {
@@ -58,6 +78,7 @@
       font-size: 12px;
       color: var(--emerald-bright);
     }
+
     .hud-btn {
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(52, 211, 153, 0.45);
@@ -68,6 +89,7 @@
       font-size: 11px;
       transition: all 0.2s ease;
     }
+
     .hud-btn:hover {
       background: rgba(16, 185, 129, 0.32);
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
@@ -95,6 +117,7 @@
       backdrop-filter: blur(14px);
       box-shadow: 0 0 60px rgba(16, 185, 129, 0.12);
     }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -108,6 +131,7 @@
       font-weight: 700;
       margin-bottom: 18px;
     }
+
     .dot {
       width: 8px;
       height: 8px;
@@ -116,10 +140,21 @@
       box-shadow: 0 0 12px var(--emerald-bright);
       animation: pulse 1.6s infinite;
     }
+
     @keyframes pulse {
-      0%, 100% { opacity: 0.45; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.15); }
+
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: scale(0.9);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
     }
+
     .hero h1 {
       font-size: clamp(2.4rem, 5vw, 4rem);
       font-weight: 900;
@@ -130,6 +165,7 @@
       text-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
       line-height: 1.08;
     }
+
     .hero-sub {
       margin-top: 12px;
       color: #D1FAE5;
@@ -137,17 +173,20 @@
       font-weight: 700;
       letter-spacing: 0.05em;
     }
+
     .hero-meta {
       margin-top: 10px;
       color: var(--text-muted);
       font-size: 13.5px;
     }
+
     .cta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 24px;
     }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -159,20 +198,24 @@
       text-decoration: none;
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
+
     .btn-primary {
       background: linear-gradient(135deg, #10B981, #059669);
       color: #020617;
       box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
     }
+
     .btn-ghost {
       background: rgba(15, 23, 42, 0.72);
       color: #E2E8F0;
       border: 1px solid rgba(52, 211, 153, 0.42);
     }
+
     .btn:hover {
       transform: translateY(-2px);
       box-shadow: 0 0 24px rgba(52, 211, 153, 0.45);
     }
+
     #core-canvas {
       width: 100%;
       max-width: 340px;
@@ -193,6 +236,7 @@
       color: var(--emerald-bright);
       letter-spacing: 0.12em;
     }
+
     .sec-head::after {
       content: "";
       flex: 1;
@@ -209,6 +253,7 @@
       backdrop-filter: blur(12px);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
+
     .term-bar {
       display: flex;
       align-items: center;
@@ -219,17 +264,41 @@
       font-size: 12px;
       color: var(--text-muted);
     }
-    .lights { display: flex; gap: 7px; }
-    .lights span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .lights {
+      display: flex;
+      gap: 7px;
+    }
+
+    .lights span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
     .term-body {
       padding: 22px 24px;
       font-size: 13.5px;
       display: grid;
       gap: 11px;
     }
-    .term-line { display: flex; flex-wrap: wrap; gap: 10px; }
-    .cmd { color: var(--emerald-bright); font-weight: 700; min-width: 175px; }
-    .val { color: #E2E8F0; }
+
+    .term-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cmd {
+      color: var(--emerald-bright);
+      font-weight: 700;
+      min-width: 175px;
+    }
+
+    .val {
+      color: #E2E8F0;
+    }
 
     /* Grid Cards */
     .grid-2 {
@@ -237,11 +306,13 @@
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 18px;
     }
+
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 18px;
     }
+
     .card {
       background: var(--glass);
       border: 1px solid var(--border);
@@ -250,11 +321,13 @@
       backdrop-filter: blur(12px);
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
+
     .card:hover {
       transform: translateY(-4px);
       border-color: var(--emerald-bright);
       box-shadow: 0 0 28px rgba(16, 185, 129, 0.22);
     }
+
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -262,7 +335,13 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-    .card h3 { font-size: 19px; font-weight: 800; color: #F8FAFC; }
+
+    .card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #F8FAFC;
+    }
+
     .badge {
       font-size: 10.5px;
       font-weight: 700;
@@ -273,7 +352,13 @@
       color: #A7F3D0;
       white-space: nowrap;
     }
-    .card p { font-size: 13.5px; color: #CBD5E1; margin-bottom: 14px; }
+
+    .card p {
+      font-size: 13.5px;
+      color: #CBD5E1;
+      margin-bottom: 14px;
+    }
+
     .card-foot {
       display: flex;
       justify-content: space-between;
@@ -284,13 +369,20 @@
       font-size: 11.5px;
       color: var(--emerald-bright);
     }
+
     .card-foot a {
       color: #ECFDF5;
       text-decoration: none;
       border-bottom: 1px dashed rgba(52, 211, 153, 0.6);
     }
 
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .tag {
       font-size: 12px;
       padding: 5px 11px;
@@ -310,11 +402,18 @@
     }
 
     @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; text-align: left; }
-      .hud-bar { display: none; }
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+
+      .hud-bar {
+        display: none;
+      }
     }
   </style>
 </head>
+
 <body>
   <canvas id="bg-webgl"></canvas>
   <canvas id="bg-particles"></canvas>
@@ -336,13 +435,16 @@
         <h1>VIVEK KOUNDAL</h1>
         <p class="hero-sub mono">FULL-STACK • DISTRIBUTED SYSTEMS • AI TOOLING</p>
         <p class="hero-meta">
-          B.Tech CSE (Software Product Engineering) @ Lovely Professional University (Kalvium Program, Squad 176) • ~8 CGPA in Sem 1 Continuous Assessments.<br />
+          B.Tech CSE (Software Product Engineering) @ Lovely Professional University (Kalvium Program, Squad 176).<br />
           Jalandhar, Punjab, India • Originally from Jassur Gangath, Kangra, Himachal Pradesh.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/Vivek-Koundal" target="_blank" rel="noreferrer">GitHub Profile</a>
-          <a class="btn btn-ghost" href="https://portfolio-kappa-five-ygg1seoizb.vercel.app/" target="_blank" rel="noreferrer">Portfolio</a>
-          <a class="btn btn-ghost" href="https://www.linkedin.com/in/vivek-koundal-977b42332" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a class="btn btn-primary" href="https://github.com/Vivek-Koundal" target="_blank" rel="noreferrer">GitHub
+            Profile</a>
+          <a class="btn btn-ghost" href="https://portfolio-kappa-five-ygg1seoizb.vercel.app/" target="_blank"
+            rel="noreferrer">Portfolio</a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/vivek-koundal-977b42332" target="_blank"
+            rel="noreferrer">LinkedIn</a>
           <a class="btn btn-ghost" href="mailto:koundalvivek073@gmail.com">Email</a>
         </div>
       </div>
@@ -364,11 +466,16 @@
         <span style="color:#34D399">LIVE // INTERACTIVE</span>
       </div>
       <div class="term-body mono">
-        <div class="term-line"><span class="cmd">$ shipping --live</span><span class="val">TrickMe, RasoiLink &amp; StudySync-AI</span></div>
-        <div class="term-line"><span class="cmd">$ focus --systems</span><span class="val">Distributed Storage, Win32 &amp; AI Tooling</span></div>
-        <div class="term-line"><span class="cmd">$ edu</span><span class="val">B.Tech CSE (Software Product Engineering) @ LPU | Kalvium (Squad 176)</span></div>
-        <div class="term-line"><span class="cmd">$ stack</span><span class="val">Java | Python | JS/TS | React | Next.js | Node.js | Supabase | Firebase</span></div>
-        <div class="term-line"><span class="cmd">$ status</span><span class="val" style="color:#34D399">Open to SWE Internships (Year 2 / Sem 3) &amp; Collabs</span></div>
+        <div class="term-line"><span class="cmd">$ shipping --live</span><span class="val">TrickMe, RasoiLink &amp;
+            StudySync-AI</span></div>
+        <div class="term-line"><span class="cmd">$ focus --systems</span><span class="val">Distributed Storage, Win32
+            &amp; AI Tooling</span></div>
+        <div class="term-line"><span class="cmd">$ edu</span><span class="val">B.Tech CSE (Software Product Engineering)
+            @ LPU | Kalvium (Squad 176)</span></div>
+        <div class="term-line"><span class="cmd">$ stack</span><span class="val">Java | Python | JS/TS | React | Next.js
+            | Node.js | Supabase | Firebase</span></div>
+        <div class="term-line"><span class="cmd">$ status</span><span class="val" style="color:#34D399">Open to SWE
+            Internships (Year 2 / Sem 3) &amp; Collabs</span></div>
       </div>
     </section>
 
@@ -434,7 +541,8 @@
           <h3>StudySync-AI (SyllabiQ)</h3>
           <span class="badge mono">META HACKATHON</span>
         </div>
-        <p>AI syllabus-to-timetable generator &amp; TypeScript PDF parser (Meta Global AI Developer Hackathon — Indie Dev Track; indexed in XERJ Corpus Hub).</p>
+        <p>AI syllabus-to-timetable generator &amp; TypeScript PDF parser (Meta Global AI Developer Hackathon — Indie
+          Dev Track; indexed in XERJ Corpus Hub).</p>
         <div class="card-foot mono">
           <span>TypeScript • PDF Parser • XERJ</span>
           <a href="https://github.com/Vivek-Koundal" target="_blank" rel="noreferrer">Explore &rarr;</a>
@@ -446,7 +554,8 @@
           <h3>JalRakshak</h3>
           <span class="badge mono">LIVE // AMAZON</span>
         </div>
-        <p>Crowdsourced water-quality monitoring &amp; Web Canvas colorimetric test-strip scanner backed by Supabase.</p>
+        <p>Crowdsourced water-quality monitoring &amp; Web Canvas colorimetric test-strip scanner backed by Supabase.
+        </p>
         <div class="card-foot mono">
           <span>Web Canvas • Supabase</span>
           <a href="https://jalrakshak0101.netlify.app" target="_blank" rel="noreferrer">Launch App &rarr;</a>
@@ -521,7 +630,8 @@
     </section>
 
     <footer class="mono">
-      VIVEK KOUNDAL // SYSTEM_ACTIVE // <a href="mailto:koundalvivek073@gmail.com" style="color:#34D399">koundalvivek073@gmail.com</a>
+      VIVEK KOUNDAL // SYSTEM_ACTIVE // <a href="mailto:koundalvivek073@gmail.com"
+        style="color:#34D399">koundalvivek073@gmail.com</a>
     </footer>
   </main>
 
@@ -601,7 +711,7 @@
         gl.useProgram(pr);
         const b = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, b);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(pr, "p");
         gl.enableVertexAttribArray(loc);
         gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
@@ -627,14 +737,14 @@
       const cCtx = cCanvas.getContext("2d");
       const phi = (1 + Math.sqrt(5)) / 2;
       const icoVerts = [
-        [-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],
-        [0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],
-        [phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]
+        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
       ].map(v => { const l = Math.hypot(...v); return v.map(c => c / l); });
       const icoEdges = [];
       for (let i = 0; i < icoVerts.length; i++) {
         for (let j = i + 1; j < icoVerts.length; j++) {
-          if (Math.hypot(icoVerts[i][0]-icoVerts[j][0], icoVerts[i][1]-icoVerts[j][1], icoVerts[i][2]-icoVerts[j][2]) < 1.15) {
+          if (Math.hypot(icoVerts[i][0] - icoVerts[j][0], icoVerts[i][1] - icoVerts[j][1], icoVerts[i][2] - icoVerts[j][2]) < 1.15) {
             icoEdges.push([i, j]);
           }
         }
@@ -642,9 +752,9 @@
 
       const rot = (p, ax, ay, az) => {
         let [x, y, z] = p;
-        let c = Math.cos(ax), s = Math.sin(ax); [y, z] = [y*c - z*s, y*s + z*c];
-        c = Math.cos(ay); s = Math.sin(ay); [x, z] = [x*c + z*s, -x*s + z*c];
-        c = Math.cos(az); s = Math.sin(az); [x, y] = [x*c - y*s, x*s + y*c];
+        let c = Math.cos(ax), s = Math.sin(ax);[y, z] = [y * c - z * s, y * s + z * c];
+        c = Math.cos(ay); s = Math.sin(ay);[x, z] = [x * c + z * s, -x * s + z * c];
+        c = Math.cos(az); s = Math.sin(az);[x, y] = [x * c - y * s, x * s + y * c];
         return [x, y, z];
       };
       const proj = (p, cx, cy, sc) => {
@@ -753,4 +863,5 @@
     })();
   </script>
 </body>
+
 </html>
